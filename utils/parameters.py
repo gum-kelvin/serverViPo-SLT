@@ -78,8 +78,14 @@ def get_parser():
     parser.add_argument(
         '--num-worker',
         type=int,
-        default=4,
+        default=0,
         help='the number of worker for data loader')
+    parser.add_argument('--prefetch-factor', type=int, default=2,
+                        help='batches prefetched per worker when workers are enabled')
+    parser.add_argument('--persistent-workers', type=str2bool, default=False,
+                        help='keep loader workers alive between epochs')
+    parser.add_argument('--pin-memory', type=str2bool, default=False,
+                        help='pin CPU batches for GPU transfer')
     parser.add_argument(
         '--feeder-args',
         nargs='*',

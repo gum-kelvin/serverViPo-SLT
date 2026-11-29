@@ -134,11 +134,19 @@ def setup_data(arg, world_size, rank, is_main):
 
         batch_size = arg.batch_size 
         batch_size = max(1, batch_size // world_size) if mode == "train" else arg.test_batch_size
+        workers = getattr(arg, 'num_worker', 0)
+        if workers < 0:
+            raise ValueError("num_worker must be non-negative")
+        loader_options = {"num_workers": workers, "pin_memory": getattr(arg, 'pin_memory', False)}
+        if workers:
+            loader_options.update(prefetch_factor=getattr(arg, 'prefetch_factor', 2),
+                                  persistent_workers=getattr(arg, 'persistent_workers', False),
+                                  multiprocessing_context="spawn")
         data_loader[mode] = torch.utils.data.DataLoader(
             dataset,
             batch_size=batch_size,
             drop_last=train_flag,
-            num_workers=0,
+            **loader_options,
             collate_fn=dataset.collate_fn,
             worker_init_fn=init_fn,
             sampler=sampler[mode]
